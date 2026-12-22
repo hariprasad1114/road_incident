@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RoadSafe AI</string>
+    <string name="app_tagline">Smart Accident Detection &amp; Emergency Response</string>
+    <string name="sim_badge">SIMULATED SENSOR DATA</string>
+    <string name="demo_badge">ACADEMIC DEMO MODE</string>
+</resources>

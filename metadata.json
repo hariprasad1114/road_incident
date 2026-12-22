@@ -1,0 +1,6 @@
+{
+  "name": "RoadSafe AI",
+  "description": "Smart road accident detection and severity prediction app using simulated IoT sensors, an on-device RF-RFE + deep learning model, offline SQLite sync, and dual emergency alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
