@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.SyncQueueEntity
 import com.example.data.model.NetworkStatus
+import com.example.ui.components.AmbientNavyBackdrop
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TelemetryCard
 import com.example.ui.components.TopScreenHeader
@@ -76,6 +77,7 @@ fun OfflineModeScreen(
     val pendingCount = syncQueue.count { it.syncStatus in listOf("PENDING", "FAILED") }
     val syncedCount = syncQueue.count { it.syncStatus.startsWith("SYNCED") }
 
+    AmbientNavyBackdrop {
     Column(modifier = Modifier.fillMaxSize()) {
         TopScreenHeader(
             title = "Offline Mode & Sync",
@@ -290,6 +292,7 @@ fun OfflineModeScreen(
             }
             item { Spacer(Modifier.height(14.dp)) }
         }
+    }
     }
 }
 

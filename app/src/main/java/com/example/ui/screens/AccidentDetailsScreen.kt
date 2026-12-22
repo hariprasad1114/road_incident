@@ -44,6 +44,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.local.AccidentEntity
 import com.example.data.local.EmergencyAlertEntity
+import com.example.ui.components.AmbientNavyBackdrop
 import com.example.ui.components.ProbabilityRow
 import com.example.ui.components.SeverityPill
 import com.example.ui.components.SimulatedSensorBadge
@@ -76,6 +77,7 @@ fun AccidentDetailsScreen(
     val context = LocalContext.current
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
+    AmbientNavyBackdrop {
     Column(modifier = Modifier.fillMaxSize()) {
         TopScreenHeader(
             title = "Accident Report",
@@ -115,12 +117,10 @@ fun AccidentDetailsScreen(
                 Spacer(Modifier.height(12.dp))
                 OutlinedButton(onClick = onBack) { Text("Back") }
             }
-            return
-        }
+        } else {
+            val fmt = SimpleDateFormat("dd MMM yyyy · hh:mm:ss a", Locale.US)
 
-        val fmt = SimpleDateFormat("dd MMM yyyy · hh:mm:ss a", Locale.US)
-
-        LazyColumn(
+            LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -303,6 +303,8 @@ fun AccidentDetailsScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+        }
+    }
     }
 
     if (showDeleteConfirm && accident != null) {

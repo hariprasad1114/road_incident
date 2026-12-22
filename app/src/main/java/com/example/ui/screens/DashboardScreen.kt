@@ -17,18 +17,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.ContactPhone
+import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Sensors
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -42,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -53,7 +58,9 @@ import com.example.data.local.EmergencyContactEntity
 import com.example.data.model.NetworkStatus
 import com.example.data.model.SimulationScenario
 import com.example.data.model.UserSession
-import com.example.ui.components.SeverityDistributionBar
+import com.example.ui.components.AmbientNavyBackdrop
+import com.example.ui.components.PulsingBeacon
+import com.example.ui.components.SeverityDonutChart
 import com.example.ui.components.SeverityPill
 import com.example.ui.components.SimulatedSensorBadge
 import com.example.ui.components.StatusPill
@@ -94,408 +101,435 @@ fun DashboardScreen(
     val recentAccident = accidents.firstOrNull()
     val configuredContacts = contacts.count { it.phoneNumber.isNotBlank() && it.phoneNumber != "Not Configured" }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        // Editorial Hero Command Banner
-        item {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(176.dp)
-                    .clip(RoundedCornerShape(22.dp))
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_hero_roadsafe_1797917322556),
-                    contentDescription = "RoadSafe AI Telemetry Highway",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(NavyDeep.copy(alpha = 0.94f), NavyDeep.copy(alpha = 0.48f))
-                            )
+    AmbientNavyBackdrop(topGlowColor = if (isMonitoring) SafeEmerald else TelemetryCyan) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            // Cinematic Hero Command Banner
+            item {
+                Surface(
+                    shape = RoundedCornerShape(26.dp),
+                    border = BorderStroke(
+                        1.dp,
+                        Brush.linearGradient(
+                            listOf(Color.White.copy(alpha = 0.24f), TelemetryCyan.copy(alpha = 0.35f), EmergencyRed.copy(alpha = 0.25f))
                         )
-                        .padding(18.dp)
+                    ),
+                    shadowElevation = 14.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(194.dp)
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painterResource(id = R.drawable.img_hero_roadsafe_1797917322556),
+                            contentDescription = "RoadSafe AI Telemetry Highway",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.horizontalGradient(
+                                        listOf(NavyDeep.copy(alpha = 0.96f), NavyDeep.copy(alpha = 0.62f), NavyDeep.copy(alpha = 0.22f))
+                                    )
+                                )
+                                .padding(20.dp)
                         ) {
-                            SimulatedSensorBadge(text = "DEMO MODE")
-                            StatusPill(
-                                label = if (isMonitoring) "MONITORING" else "STANDBY",
-                                color = if (isMonitoring) SafeEmerald else SlateMuted
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = "RoadSafe AI",
-                                style = MaterialTheme.typography.headlineLarge,
-                                color = Color.White
-                            )
-                            Text(
-                                text = session?.let { "${it.name} · ${it.vehicleModel}" } ?: "Offline IoT Safety Monitor",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFFD0DCF0)
-                            )
+                            Column(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    SimulatedSensorBadge(text = "ACADEMIC DEMO")
+                                    StatusPill(
+                                        label = if (isMonitoring) "ACTIVE" else "STANDBY",
+                                        color = if (isMonitoring) SafeEmerald else SlateMuted,
+                                        pulsing = isMonitoring
+                                    )
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(
+                                        text = "SAFETY COCKPIT",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TelemetryCyan,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = "RoadSafe AI",
+                                        style = MaterialTheme.typography.displayLarge,
+                                        color = Color.White,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = session?.let { "${it.name} · ${it.vehicleModel}" } ?: "Offline IoT Safety Monitor",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color(0xFFD5E1F3)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Monitoring Controls Card
-        item {
-            TelemetryCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Monitoring Cockpit Control Card
+            item {
+                val stateColor = if (isMonitoring) SafeEmerald else TelemetryCyan
+                TelemetryCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    borderColor = stateColor.copy(alpha = 0.45f)
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
                             Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = (if (isMonitoring) SafeEmerald else TelemetryCyan).copy(alpha = 0.16f),
-                                modifier = Modifier.size(42.dp)
+                                shape = CircleShape,
+                                color = stateColor.copy(alpha = 0.16f),
+                                border = BorderStroke(1.dp, stateColor.copy(alpha = 0.55f)),
+                                modifier = Modifier.size(48.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Filled.Shield,
                                         contentDescription = null,
-                                        tint = if (isMonitoring) SafeEmerald else TelemetryCyan
+                                        tint = stateColor,
+                                        modifier = Modifier.size(24.dp)
                                     )
                                 }
                             }
-                            Column {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(
+                                        text = if (isMonitoring) "Monitoring Live" else "Monitoring Standby",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = Color.White
+                                    )
+                                    if (isMonitoring) PulsingBeacon(color = SafeEmerald, size = 7.dp)
+                                }
                                 Text(
-                                    text = "Vehicle Monitoring",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = if (isMonitoring) "Active — scanning simulated IMU & vibration" else "Stopped — press Start to stream telemetry",
+                                    text = if (isMonitoring) "Scanning simulated IMU, vibration & jerk stream" else "Tap Start to stream live IoT telemetry",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = SlateMuted
                                 )
                             }
                         }
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Button(
-                            onClick = onStartMonitoring,
-                            enabled = !isMonitoring,
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = SafeEmerald,
-                                disabledContainerColor = SafeEmerald.copy(alpha = 0.25f)
-                            ),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("start_monitoring_button")
+                        Spacer(Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White)
-                            Spacer(Modifier.width(6.dp))
-                            Text("Start", color = Color.White, fontWeight = FontWeight.Bold)
+                            Button(
+                                onClick = onStartMonitoring,
+                                enabled = !isMonitoring,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = SafeEmerald,
+                                    disabledContainerColor = SafeEmerald.copy(alpha = 0.22f)
+                                ),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp)
+                                    .testTag("start_monitoring_button")
+                            ) {
+                                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White)
+                                Spacer(Modifier.width(6.dp))
+                                Text("Start", color = Color.White, fontWeight = FontWeight.Bold)
+                            }
+                            OutlinedButton(
+                                onClick = onStopMonitoring,
+                                enabled = isMonitoring,
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, if (isMonitoring) EmergencyRed else NavyOutline),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(50.dp)
+                                    .testTag("stop_monitoring_button")
+                            ) {
+                                Icon(
+                                    Icons.Filled.Stop,
+                                    contentDescription = null,
+                                    tint = if (isMonitoring) EmergencyRed else SlateMuted
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    "Stop",
+                                    color = if (isMonitoring) EmergencyRed else SlateMuted,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
                         }
-                        OutlinedButton(
-                            onClick = onStopMonitoring,
-                            enabled = isMonitoring,
-                            shape = RoundedCornerShape(12.dp),
-                            border = BorderStroke(1.dp, if (isMonitoring) EmergencyRed else NavyOutline),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("stop_monitoring_button")
-                        ) {
-                            Icon(
-                                Icons.Filled.Stop,
-                                contentDescription = null,
-                                tint = if (isMonitoring) EmergencyRed else SlateMuted
-                            )
-                            Spacer(Modifier.width(6.dp))
+                    }
+                }
+            }
+
+            // Network & Contacts Status Glass Tiles
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    val netColor = if (networkStatus.isEffectivelyOnline) SafeEmerald else MinorAmber
+                    TelemetryCard(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onOpenOfflineMode() }
+                            .testTag("dashboard_network_card"),
+                        borderColor = netColor.copy(alpha = 0.38f)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = netColor.copy(alpha = 0.14f),
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = if (networkStatus.isEffectivelyOnline) Icons.Filled.CloudDone else Icons.Filled.CloudOff,
+                                        contentDescription = "Network status",
+                                        tint = netColor,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
                             Text(
-                                "Stop",
-                                color = if (isMonitoring) EmergencyRed else SlateMuted,
+                                text = if (networkStatus.isEffectivelyOnline) "Online" else "Offline Mode",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
                                 fontWeight = FontWeight.Bold
                             )
+                            Text(
+                                text = if (pendingSyncCount > 0) "$pendingSyncCount pending sync" else "Queue synced",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (pendingSyncCount > 0) MinorAmber else SlateMuted
+                            )
+                        }
+                    }
+
+                    val contactColor = if (configuredContacts == 2) TelemetryCyan else MinorAmber
+                    TelemetryCard(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onOpenContacts() }
+                            .testTag("dashboard_contacts_card"),
+                        borderColor = contactColor.copy(alpha = 0.38f)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = contactColor.copy(alpha = 0.14f),
+                                modifier = Modifier.size(36.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Filled.ContactPhone,
+                                        contentDescription = "Emergency contacts",
+                                        tint = contactColor,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "$configuredContacts / 2 Contacts",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                            Text(
+                                text = if (configuredContacts == 2) "Dual alert armed" else "Tap to configure",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SlateMuted
+                            )
                         }
                     }
                 }
             }
-        }
 
-        // Network & Emergency Contact Status Strip
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                TelemetryCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onOpenOfflineMode() }
-                        .testTag("dashboard_network_card")
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Icon(
-                            imageVector = if (networkStatus.isEffectivelyOnline) Icons.Filled.CloudDone else Icons.Filled.CloudOff,
-                            contentDescription = "Network status",
-                            tint = if (networkStatus.isEffectivelyOnline) SafeEmerald else MinorAmber
-                        )
-                        Spacer(Modifier.height(8.dp))
+            // Donut Analytics + Breakdown Card
+            item {
+                TelemetryCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Text(
-                            text = if (networkStatus.isEffectivelyOnline) "Online" else "Offline Mode",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = if (pendingSyncCount > 0) "$pendingSyncCount pending sync" else "Queue synchronized",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (pendingSyncCount > 0) MinorAmber else SlateMuted
-                        )
-                    }
-                }
-
-                TelemetryCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clickable { onOpenContacts() }
-                        .testTag("dashboard_contacts_card")
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        Icon(
-                            imageVector = Icons.Filled.ContactPhone,
-                            contentDescription = "Emergency contacts status",
-                            tint = if (configuredContacts == 2) TelemetryCyan else MinorAmber
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = "$configuredContacts / 2 Contacts",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = if (configuredContacts == 2) "Dual alert ready" else "Configure contacts",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = SlateMuted
-                        )
-                    }
-                }
-            }
-        }
-
-        // Accident Statistics & Distribution Card
-        item {
-            TelemetryCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Detected Accidents",
+                            text = "Severity Analytics",
                             style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = Color.White
                         )
                         Text(
-                            text = "${accidents.size} TOTAL",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TelemetryCyan,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    SeverityDistributionBar(
-                        minor = minorCount,
-                        moderate = moderateCount,
-                        severe = severeCount
-                    )
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        StatTile("Minor", minorCount, MinorAmber, Modifier.weight(1f))
-                        StatTile("Moderate", moderateCount, ModerateOrange, Modifier.weight(1f))
-                        StatTile("Severe", severeCount, SevereCrimson, Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-
-        // Quick Academic Demo Scenarios
-        item {
-            TelemetryCard(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = "One-Tap Demo Scenarios",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        text = "Runs real detection → RF-RFE + MLP inference → dual alert workflow.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = SlateMuted
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        DemoButton("Normal", SafeEmerald, Modifier.weight(1f), "demo_btn_normal") {
-                            onRunDemoScenario(SimulationScenario.NORMAL)
-                        }
-                        DemoButton("Minor", MinorAmber, Modifier.weight(1f), "demo_btn_minor") {
-                            onRunDemoScenario(SimulationScenario.MINOR_ACCIDENT)
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        DemoButton("Moderate", ModerateOrange, Modifier.weight(1f), "demo_btn_moderate") {
-                            onRunDemoScenario(SimulationScenario.MODERATE_ACCIDENT)
-                        }
-                        DemoButton("Severe", SevereCrimson, Modifier.weight(1f), "demo_btn_severe") {
-                            onRunDemoScenario(SimulationScenario.SEVERE_ACCIDENT)
-                        }
-                    }
-                }
-            }
-        }
-
-        // Recent Accident Card
-        item {
-            TelemetryCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .let { base ->
-                        if (recentAccident != null) base.clickable { onOpenAccidentDetails(recentAccident.accidentId) }
-                        else base
-                    }
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "Recent Incident",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        if (recentAccident != null) {
-                            SeverityPill(recentAccident.severity)
-                        }
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    if (recentAccident == null) {
-                        Text(
-                            text = "No accidents recorded yet. Trigger a simulated accident above or open IoT Sensors to demonstrate detection.",
+                            text = "Distribution across locally logged incidents",
                             style = MaterialTheme.typography.bodyMedium,
                             color = SlateMuted
                         )
-                    } else {
-                        val fmt = SimpleDateFormat("dd MMM yyyy · hh:mm a", Locale.US)
-                        Text(
-                            text = recentAccident.accidentId,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = TelemetryCyan
-                        )
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(18.dp)
+                        ) {
+                            SeverityDonutChart(
+                                minor = minorCount,
+                                moderate = moderateCount,
+                                severe = severeCount,
+                                modifier = Modifier.size(124.dp)
+                            )
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                LegendRow("Minor Impact", minorCount, MinorAmber)
+                                LegendRow("Moderate Impact", moderateCount, ModerateOrange)
+                                LegendRow("Severe Crash", severeCount, SevereCrimson)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Quick Demo Scenario Grid
+            item {
+                TelemetryCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Icon(Icons.Filled.FlashOn, contentDescription = null, tint = TelemetryCyan, modifier = Modifier.size(20.dp))
+                            Text(
+                                text = "One-Tap Demo Scenarios",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White
+                            )
+                        }
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "${fmt.format(Date(recentAccident.timestamp))} · Impact ${String.format("%.1fG", recentAccident.impactIntensity)}",
+                            text = "Triggers full pipeline: Detect → RF-RFE + MLP → Dual Alerts.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = SlateMuted
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(14.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            ScenarioTile("Normal", "No Alert", Icons.Filled.CheckCircle, SafeEmerald, Modifier.weight(1f), "demo_btn_normal") {
+                                onRunDemoScenario(SimulationScenario.NORMAL)
+                            }
+                            ScenarioTile("Minor", "~3.4G", Icons.Filled.Warning, MinorAmber, Modifier.weight(1f), "demo_btn_minor") {
+                                onRunDemoScenario(SimulationScenario.MINOR_ACCIDENT)
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            ScenarioTile("Moderate", "~6.5G", Icons.Filled.Warning, ModerateOrange, Modifier.weight(1f), "demo_btn_moderate") {
+                                onRunDemoScenario(SimulationScenario.MODERATE_ACCIDENT)
+                            }
+                            ScenarioTile("Severe", "~11.2G", Icons.Filled.Warning, SevereCrimson, Modifier.weight(1f), "demo_btn_severe") {
+                                onRunDemoScenario(SimulationScenario.SEVERE_ACCIDENT)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Recent Incident Card
+            item {
+                TelemetryCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .let { if (recentAccident != null) it.clickable { onOpenAccidentDetails(recentAccident.accidentId) } else it }
+                ) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "ML Conf: ${String.format("%.1f%%", recentAccident.confidence * 100)} · ${recentAccident.syncStatus}",
-                                style = MaterialTheme.typography.labelMedium,
+                                text = "Recent Incident",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = Color.White
+                            )
+                            if (recentAccident != null) {
+                                SeverityPill(recentAccident.severity)
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        if (recentAccident == null) {
+                            Text(
+                                text = "All clear — no accidents logged yet. Trigger a demo scenario above to test detection, severity inference, and alerts.",
+                                style = MaterialTheme.typography.bodyMedium,
                                 color = SlateMuted
                             )
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = "Open details",
-                                tint = TelemetryCyan,
-                                modifier = Modifier.size(18.dp)
+                        } else {
+                            val fmt = SimpleDateFormat("dd MMM yyyy · hh:mm a", Locale.US)
+                            Text(recentAccident.accidentId, style = MaterialTheme.typography.labelMedium, color = TelemetryCyan, fontWeight = FontWeight.Bold)
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = "${fmt.format(Date(recentAccident.timestamp))} · Peak ${String.format("%.1fG", recentAccident.impactIntensity)}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Spacer(Modifier.height(10.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Conf ${String.format("%.1f%%", recentAccident.confidence * 100)} · ${recentAccident.syncStatus}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = SlateMuted
+                                )
+                                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Open details", tint = TelemetryCyan, modifier = Modifier.size(18.dp))
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // Quick Module Links
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                QuickLinkCard("Sensors", Icons.Filled.Sensors, TelemetryCyan, Modifier.weight(1f), onOpenSensors)
-                QuickLinkCard("ML Model", Icons.Filled.Psychology, SafeEmerald, Modifier.weight(1f), onOpenMlLab)
-                QuickLinkCard("Sync", Icons.Filled.Sync, MinorAmber, Modifier.weight(1f), onOpenOfflineMode)
+            // Quick Module Dock
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    QuickModuleChip("Sensors", Icons.Filled.Sensors, TelemetryCyan, Modifier.weight(1f), onOpenSensors)
+                    QuickModuleChip("ML Lab", Icons.Filled.Psychology, SafeEmerald, Modifier.weight(1f), onOpenMlLab)
+                    QuickModuleChip("Offline", Icons.Filled.Sync, MinorAmber, Modifier.weight(1f), onOpenOfflineMode)
+                }
+                Spacer(Modifier.height(8.dp))
             }
         }
     }
 }
 
 @Composable
-private fun StatTile(label: String, count: Int, color: Color, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = color.copy(alpha = 0.12f),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.4f))
+private fun LegendRow(label: String, count: Int, color: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Column(
-            modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = count.toString(),
-                style = MaterialTheme.typography.headlineMedium,
-                color = color,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box(Modifier.size(10.dp).clip(CircleShape).background(color))
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFD0DCF0))
         }
+        Text(
+            text = count.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            color = color,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 
 @Composable
-private fun DemoButton(
-    label: String,
+private fun ScenarioTile(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
     accent: Color,
     modifier: Modifier = Modifier,
     tag: String,
@@ -503,42 +537,55 @@ private fun DemoButton(
 ) {
     Surface(
         modifier = modifier
-            .height(48.dp)
+            .height(66.dp)
+            .clip(RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .testTag(tag),
-        shape = RoundedCornerShape(12.dp),
-        color = accent.copy(alpha = 0.14f),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.6f))
+        shape = RoundedCornerShape(14.dp),
+        color = accent.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.55f))
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = accent,
-                fontWeight = FontWeight.Bold
-            )
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+            Column {
+                Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall, color = accent)
+            }
         }
     }
 }
 
 @Composable
-private fun QuickLinkCard(
+private fun QuickModuleChip(
     label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     color: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     TelemetryCard(
-        modifier = modifier.clickable(onClick = onClick)
+        modifier = modifier.clickable(onClick = onClick),
+        cornerRadius = 16.dp
     ) {
         Column(
             modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.height(6.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(color.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = label, tint = color, modifier = Modifier.size(18.dp))
+            }
+            Text(label, style = MaterialTheme.typography.labelLarge, color = Color.White)
         }
     }
 }

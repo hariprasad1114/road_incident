@@ -5,16 +5,23 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.History
@@ -30,21 +37,22 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -169,45 +177,79 @@ private fun RoadSafeApp(viewModel: RoadSafeViewModel) {
                     snackbarHost = { SnackbarHost(snackbarHostState) },
                     bottomBar = {
                         if (showChrome && !useRail) {
-                            NavigationBar(
-                                containerColor = NavyDeep,
-                                contentColor = Color.White,
-                                windowInsets = WindowInsets.navigationBars
+                            Box(
+                                modifier = Modifier
+                                    .windowInsetsPadding(WindowInsets.navigationBars)
+                                    .padding(horizontal = 14.dp, vertical = 10.dp)
                             ) {
-                                TopLevelTabs.forEach { tab ->
-                                    val selected = route == tab.route
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = { viewModel.selectTopLevelTab(tab.route) },
-                                        icon = {
-                                            if (tab.route == AppRoute.History && pendingSyncCount > 0) {
-                                                BadgedBox(badge = {
-                                                    Badge(containerColor = EmergencyRed) {
-                                                        Text(pendingSyncCount.toString(), color = Color.White)
+                                Surface(
+                                    shape = RoundedCornerShape(26.dp),
+                                    color = Color(0xEC0A1529),
+                                    border = BorderStroke(
+                                        1.dp,
+                                        Brush.horizontalGradient(
+                                            listOf(
+                                                Color.White.copy(alpha = 0.16f),
+                                                TelemetryCyan.copy(alpha = 0.25f),
+                                                Color.White.copy(alpha = 0.12f)
+                                            )
+                                        )
+                                    ),
+                                    shadowElevation = 14.dp
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                                        horizontalArrangement = Arrangement.SpaceEvenly,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        TopLevelTabs.forEach { tab ->
+                                            val selected = route == tab.route
+                                            val tint = if (selected) TelemetryCyan else SlateMuted
+                                            Surface(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .height(54.dp)
+                                                    .clip(RoundedCornerShape(20.dp))
+                                                    .clickable { viewModel.selectTopLevelTab(tab.route) }
+                                                    .testTag(tab.tag),
+                                                shape = RoundedCornerShape(20.dp),
+                                                color = if (selected) TelemetryCyan.copy(alpha = 0.16f) else Color.Transparent,
+                                                border = if (selected) BorderStroke(1.dp, TelemetryCyan.copy(alpha = 0.35f)) else null
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.Center
+                                                ) {
+                                                    if (tab.route == AppRoute.History && pendingSyncCount > 0) {
+                                                        BadgedBox(badge = {
+                                                            Badge(containerColor = EmergencyRed) {
+                                                                Text(pendingSyncCount.toString(), color = Color.White)
+                                                            }
+                                                        }) {
+                                                            Icon(
+                                                                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                                                contentDescription = tab.label,
+                                                                tint = tint
+                                                            )
+                                                        }
+                                                    } else {
+                                                        Icon(
+                                                            imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                                                            contentDescription = tab.label,
+                                                            tint = tint
+                                                        )
                                                     }
-                                                }) {
-                                                    Icon(
-                                                        imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                                        contentDescription = tab.label
+                                                    Text(
+                                                        text = tab.label,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = tint
                                                     )
                                                 }
-                                            } else {
-                                                Icon(
-                                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                                    contentDescription = tab.label
-                                                )
                                             }
-                                        },
-                                        label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = TelemetryCyan,
-                                            selectedTextColor = TelemetryCyan,
-                                            unselectedIconColor = SlateMuted,
-                                            unselectedTextColor = SlateMuted,
-                                            indicatorColor = TelemetryCyan.copy(alpha = 0.16f)
-                                        ),
-                                        modifier = Modifier.testTag(tab.tag)
-                                    )
+                                        }
+                                    }
                                 }
                             }
                         }

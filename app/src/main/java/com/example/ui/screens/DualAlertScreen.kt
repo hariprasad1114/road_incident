@@ -42,6 +42,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.local.EmergencyAlertEntity
 import com.example.data.local.EmergencyContactEntity
+import com.example.ui.components.AmbientNavyBackdrop
 import com.example.ui.components.SimulatedSensorBadge
 import com.example.ui.components.StatusPill
 import com.example.ui.components.TelemetryCard
@@ -69,6 +70,7 @@ fun DualAlertScreen(
     val c1 = contacts.firstOrNull { it.slotNumber == 1 }
     val c2 = contacts.firstOrNull { it.slotNumber == 2 }
 
+    AmbientNavyBackdrop {
     Column(modifier = Modifier.fillMaxSize()) {
         TopScreenHeader(
             title = "Dual Emergency Alerts",
@@ -163,6 +165,7 @@ fun DualAlertScreen(
             }
             item { Spacer(Modifier.height(14.dp)) }
         }
+    }
     }
 }
 
